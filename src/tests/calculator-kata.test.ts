@@ -10,7 +10,6 @@ const result = calculate(input);
 expect(result).toBe( "0");});
 
 
-
 test('calculate should return 3', () => {
     input="1,2";
 const result = calculate(input);
