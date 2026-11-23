@@ -1,9 +1,17 @@
 import {expect, test } from 'vitest';
 import { calculate } from '../calculator-kata.ts';
 
-test('calculate should return void 0', () => {
-type numbers= "";
-var input:numbers = "";
-  const result = calculate(input);
-  expect(result).toBe( "0");
-});
+type numbers= ""|"1,2"|"1,2,3"|"3\n,4";
+var input:numbers;
+
+
+test('calculate should return 0', () => {
+const result = calculate(input);
+expect(result).toBe( "0");});
+
+
+
+test('calculate should return 3', () => {
+    input="1,2";
+const result = calculate(input);
+expect(result).toBe( "3");});
