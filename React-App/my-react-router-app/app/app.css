@@ -57,11 +57,29 @@ body {
   align-self: center;
 }
 
+.tease-description {
+  grid-column: 1 / -1;
+  max-height: 10rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.tease-description p {
+  margin: 0;
+}
+
 @media (prefers-color-scheme: dark) {
   .tease-item {
     border-color: #374151;
     background-color: #111827;
     color: #f9fafb;
+  }
+
+  .tease-description {
+    border-color: #374151;
   }
 }
 
