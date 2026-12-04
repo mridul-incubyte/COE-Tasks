@@ -1,6 +1,7 @@
 import type { Route } from "./types/home";
 import { Welcome } from "../welcome/welcome";
 import TeaseList from "../teaserlist/teasrlist";
+import PageList from "~/pagelist/pagelist";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -12,7 +13,9 @@ export function meta({}: Route.MetaArgs) {
 export default function Home() {
   return (
     <div>
+      <Welcome />
       <TeaseList />
+      <PageList />
     </div>
   );
 }
