@@ -1,4 +1,4 @@
-import { useState, useRef,useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 interface Post{
     userId: number;
@@ -7,31 +7,46 @@ interface Post{
     body: string;
 }
 
-
-export default function PageList() {
-
-    const pageRef=useRef(null);
+function useFetchPosts() {
+    const [posts, setPosts] = useState<Post[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        fetch('https://jsonplaceholder.typicode.com/posts')
-            .then(response => response.json())
-            .then((data: Post[]) => {
-               
-                pageRef.current.innerHTML = data.map(post => `
-                    <div class="page-item">
-                        <h2>${post.title}</h2>
-                        <p>${post.body}</p>
-                    </div>
-                `).join('');
-            })
-            .catch(error => {
-                console.error('Error fetching data:', error);
-            });
-    },[]);
+        const fetchPosts = async () => {
+            try {
+                const response = await fetch('https://jsonplaceholder.typicode.com/posts');
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                const data: Post[] = await response.json();
+                setPosts(data);
+            } catch (error) {
+                setError((error as Error).message);
+            } finally {
+                setLoading(false);
+            }
+        };
 
+        fetchPosts();
+    }, []);
+
+    return { posts, loading, error };
+}
+
+export default function PageList() {
+    const { posts, loading, error } = useFetchPosts();
+    
     return (
-        <div ref={pageRef} className="page-list">
-           
+        <div className="page-list">
+            {loading && <p>Loading posts...</p>}
+            {error && <p role="alert">Could not load posts: {error}</p>}
+            {!loading && !error && posts.map((post) => (
+                <article key={post.id}>
+                    <h2>{post.title}</h2>
+                    <p>{post.body}</p>
+                </article>
+            ))}
         </div>
     );
 }
