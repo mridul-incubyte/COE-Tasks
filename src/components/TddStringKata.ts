@@ -17,13 +17,18 @@ export function stringKata(stringOfNumbers: string): number
         const escaped = delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const numbers = body.split(new RegExp(`${escaped}|,|\\n`));
 
-        
+        const negatives = numbers.filter(num => parseInt(num) < 0);
+        if (negatives.length > 0) 
+            {
+             throw new Error(`negative numbers not allowed ${negatives.join(",")}`);
+            }
+            else{
                   for (const num of numbers)
                 {
                     result += parseInt(num);
                }
             
-     
+            }
     }
     return result;
 }
