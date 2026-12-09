@@ -9,3 +9,7 @@ test('When stringOfNumbers is empty, stringKata should return sum as 0',()=>{
 test('When stringOfNumbers is null, StringKata should return sum as 0',()=>{
     expect(stringKata(null)).toBe(0);
 });
+
+test('When stringOfNumbers is "1", StringKata should return sum as 1',()=>{
+    expect(stringKata("1")).toBe(1);
+});
