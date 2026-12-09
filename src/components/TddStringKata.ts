@@ -22,12 +22,15 @@ export function stringKata(stringOfNumbers: string): number
             {
              throw new Error(`negative numbers not allowed ${negatives.join(",")}`);
             }
-            else{
-                  for (const num of numbers)
-                {
-                    result += parseInt(num);
-               }
-            
+            else
+            {
+
+                 for (const num of numbers) {
+                        const value = parseInt(num);
+                         if (value < 1000) {
+                          result += value;
+                          }
+                }
             }
     }
     return result;

@@ -37,3 +37,7 @@ expect(() => stringKata("-1,-2,-3")).toThrow("negative numbers not allowed -1,-2
 test('When stringOfNumbers is "1,-2,3", StringKata should return error',()=>{
 expect(() => stringKata("1,-2,3")).toThrow("negative numbers not allowed -2");
 });
+
+test('When stringOfNumbers is "2,1000", StringKata should return sum as 2',()=>{
+    expect(stringKata("2,1000")).toBe(2);
+});
