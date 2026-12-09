@@ -25,3 +25,7 @@ expect(stringKata("1,2,3,45,6,7,8")).toBe(72);
 test('When stringOfNumbers is "1\n2,3", StringKata should return sum as 6',()=>{
 expect(stringKata("1\n2,3")).toBe(6);
 });
+
+test('When stringOfNumbers is "//;\n1;2", StringKata should return sum as 3',()=>{
+expect(stringKata("//;\n1;2")).toBe(3);
+});
