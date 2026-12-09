@@ -5,21 +5,25 @@ export function stringKata(stringOfNumbers: string): number
    let result= 0;
    if(stringOfNumbers!=="" && stringOfNumbers!==null)
     {
+        
          let delimiter = ",";
          let body = stringOfNumbers;
 
         if (stringOfNumbers.startsWith("//")) {
             delimiter = stringOfNumbers[2];                              // ";"
             body = stringOfNumbers.substring(stringOfNumbers.indexOf("\n") + 1); // "1;2"
-    }
+        }
 
-  const escaped = delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const numbers = body.split(new RegExp(`${escaped}|,|\\n`));
+        const escaped = delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const numbers = body.split(new RegExp(`${escaped}|,|\\n`));
 
-        for (const num of numbers)
-     {
-        result += parseInt(num);
-     }
+        
+                  for (const num of numbers)
+                {
+                    result += parseInt(num);
+               }
+            
+     
     }
     return result;
 }

@@ -29,3 +29,11 @@ expect(stringKata("1\n2,3")).toBe(6);
 test('When stringOfNumbers is "//;\n1;2", StringKata should return sum as 3',()=>{
 expect(stringKata("//;\n1;2")).toBe(3);
 });
+
+test('When stringOfNumbers is "-1,-2,-3", StringKata should return error',()=>{
+expect(() => stringKata("-1,-2,-3")).toThrow("negative numbers not allowed -1,-2,-3");
+});
+
+test('When stringOfNumbers is "1,-2,3", StringKata should return error',()=>{
+expect(() => stringKata("1,-2,3")).toThrow("negative numbers not allowed -2");
+});
