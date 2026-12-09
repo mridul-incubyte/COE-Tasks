@@ -45,3 +45,7 @@ test('When stringOfNumbers is "2,1000", StringKata should return sum as 2',()=>{
 test('When stringOfNumbers is "//[***]\n1***2***3”, StringKata should return sum as 6',()=>{
     expect(stringKata("//[***]\n1***2***3")).toBe(6);
 });
+
+test('When stringOfNumbers is "//[*][%]\n1*2%3", StringKata should return sum as 6',()=>{
+    expect(stringKata("//[*][%]\n1*2%3")).toBe(6);
+});
