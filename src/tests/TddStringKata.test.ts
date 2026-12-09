@@ -13,3 +13,8 @@ test('When stringOfNumbers is null, StringKata should return sum as 0',()=>{
 test('When stringOfNumbers is "1", StringKata should return sum as 1',()=>{
     expect(stringKata("1")).toBe(1);
 });
+
+test('When stringOfNumbers is "1,2", StringKata should return sum as 3',()=>{
+expect(stringKata("1,2")).toBe(3);
+});
+

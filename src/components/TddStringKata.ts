@@ -8,8 +8,10 @@ export function stringKata(stringOfNumbers: string): number
         return result;
     }
 
-    const numbers = parseInt(stringOfNumbers);
-    result= numbers;
+    const numbers = stringOfNumbers.split(",");
+    for (const num of numbers) {
+        result += parseInt(num);
+    }
 
     return result;
 }
