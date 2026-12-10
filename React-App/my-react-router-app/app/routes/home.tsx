@@ -1,6 +1,6 @@
 import type { Route } from "./types/home";
 import { Welcome } from "../welcome/welcome";
-import TeaseList from "../teaserlist/teasrlist";
+import TeaseList from "../teaserlist/Teasrlist";
 import PageList from "~/pagelist/pagelist";
 
 export function meta({}: Route.MetaArgs) {
