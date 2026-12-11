@@ -27,3 +27,12 @@ export function useFetchPosts() {
 
     return { posts, loading, error };
 }
+
+
+export function useToggle(intialValue: boolean = false) {
+    const [value, setValue]= useState(intialValue);
+    function toggleValue() {
+        setValue(prevValue => !prevValue);
+    }
+    return [value, toggleValue] as const;
+}

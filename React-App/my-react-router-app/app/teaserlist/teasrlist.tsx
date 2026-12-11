@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AiOutlineHeart, AiFillHeart } from 'react-icons/ai'; 
+import { useToggle } from "~/hooks/Hooks";
 
 export interface CardItem {
     key: string;
@@ -20,8 +21,8 @@ function TeaserCard({cardItem}:CardItemProps){
     function handleLike(){
         setLiked(!liked);
     }
-    const [ displayDescription, setDisplayDescription] = useState(false);
-
+   
+    const [value, toggleValue] = useToggle(false);
 
     return(
         <article className="tease-item">
@@ -54,10 +55,10 @@ function TeaserCard({cardItem}:CardItemProps){
                         <p>{cardItem.shortdescription}</p>
                     </div>
                     <button className="tease-link" 
-                    onClick={() => setDisplayDescription(!displayDescription)}>
-                        {displayDescription ? "Hide Details" : "Show Details"}
+                    onClick={toggleValue}>
+                        {value ? "Hide Details" : "Show Details"}
                     </button>
-                    {displayDescription&&(
+                    {value&&(
                         <div className="tease-description">
                             <p>{cardItem.description}</p>
                         </div>
