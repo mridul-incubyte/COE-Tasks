@@ -1,38 +1,8 @@
-import { useEffect, useState } from 'react';
+import {useFetchPosts} from '../hooks/Hooks';
+export type { Post } from '../types/Post';
 
-interface Post{
-    userId: number;
-    id: number;
-    title: string;
-    body: string;
-}
 
-function useFetchPosts() {
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchPosts = async () => {
-            try {
-                const response = await fetch('https://jsonplaceholder.typicode.com/posts');
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                const data: Post[] = await response.json();
-                setPosts(data);
-            } catch (error) {
-                setError((error as Error).message);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchPosts();
-    }, []);
-
-    return { posts, loading, error };
-}
 
 export default function PageList() {
     const { posts, loading, error } = useFetchPosts();
