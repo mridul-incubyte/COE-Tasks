@@ -48,6 +48,25 @@ describe('TeaserList Component',()=>{
     }
     );
 
+    it('filters teaser cards by title and restores them when the search is cleared', () => {
+        const teasers: Teaser[] = [
+            buildTeaser({ id: 1, title: 'Summer Sale' }),
+            buildTeaser({ id: 2, title: 'Winter Escape' }),
+        ];
+        render(<TeaserList teasers={teasers} />);
+
+        const searchBox = screen.getByRole('searchbox', { name: 'Search Teasers' });
+        fireEvent.change(searchBox, { target: { value: 'summer' } });
+
+        expect(screen.getAllByTestId('mock-teaser-card')).toHaveLength(1);
+        expect(screen.getByText('Summer Sale')).toBeInTheDocument();
+        expect(screen.queryByText('Winter Escape')).not.toBeInTheDocument();
+
+        fireEvent.change(searchBox, { target: { value: '' } });
+
+        expect(screen.getAllByTestId('mock-teaser-card')).toHaveLength(2);
+    });
+
 });
 
 describe('TeaserCard Component', () => {

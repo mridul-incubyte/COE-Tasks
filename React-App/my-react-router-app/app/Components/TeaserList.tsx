@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import TeaserCard, { type Teaser } from './TeaserCard';
 
 export interface TeaserListProps {
@@ -5,10 +6,22 @@ export interface TeaserListProps {
 }
 
 export default function TeaserList({ teasers }: TeaserListProps) {
+    const [searchTerm, setSearchTerm] = useState('');
+    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+    const filteredTeasers = teasers.filter((teaser) =>
+        teaser.title.toLowerCase().includes(normalizedSearchTerm),
+    );
+
     return (
         <div className="teaser-list">
-            {teasers.length > 0 ? (
-                teasers.map((teaser) => (
+            <input
+                type="search"
+                aria-label="Search Teasers"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+            />
+            {filteredTeasers.length > 0 ? (
+                filteredTeasers.map((teaser) => (
                     <TeaserCard key={teaser.id} teaser={teaser} />
                 ))
             ) : (
