@@ -10,4 +10,15 @@ describe('TeaserList Component',()=>{
         const result = screen.getByText(/No Teasers found/);
         expect(result).toBeInTheDocument();
     });
+
+    it('renders the Teaser Cards when the teaserList is passed',()=>{
+
+        render(<TeaserList/>)
+        const result= screen.getAllByTestId('mock-teaser-card');
+        expect(result).toHaveLength(2);
+        expect(result[0]).toHaveTextContent('Teaser 1');
+        expect(result[1]).toHaveTextContent('Teaser2');
+    }
+    );
+
 });
