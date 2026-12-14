@@ -1,4 +1,4 @@
-import {cleanup, render, screen } from '@testing-library/react';
+import {cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import TeaserList from '../Components/TeaserList';
@@ -10,19 +10,35 @@ vi.mock('../Components/TeaserCard',()=>({
     }
 }));
 
+// vi.mock above replaces TeaserCard for this whole file, so the card's own tests load the real one.
+const { default: TeaserCard } = await vi.importActual<typeof import('../Components/TeaserCard')>('../Components/TeaserCard');
+
+afterEach(cleanup);
+
+function buildTeaser(overrides: Partial<Teaser> = {}): Teaser {
+    return {
+        id: 1,
+        title: 'Teaser 1',
+        image: 'https://example.com/teaser-1.jpg',
+        shortDescription: 'A short summary of teaser 1.',
+        description: 'The full details of teaser 1.',
+        ...overrides,
+    };
+}
+
 describe('TeaserList Component',()=>{
-    
+
     it('returns No Teasers found when the teaserlist is empty.',()=>{
         render(<TeaserList teasers={[]}/>);
         const result = screen.getByText(/No Teasers found/);
         expect(result).toBeInTheDocument();
     });
-  
+
     it('renders the Teaser Cards when the teaserList is passed',()=>{
 
         const teasers: Teaser[] = [
-            { id: 1, title: 'Teaser 1' },
-            { id: 2, title: 'Teaser 2' },
+            buildTeaser({ id: 1, title: 'Teaser 1' }),
+            buildTeaser({ id: 2, title: 'Teaser 2' }),
         ];
         render(<TeaserList teasers={teasers}/>);
         const result= screen.getAllByTestId('mock-teaser-card');
@@ -32,4 +48,39 @@ describe('TeaserList Component',()=>{
     }
     );
 
+});
+
+describe('TeaserCard Component', () => {
+
+    it('shows the teaser title, image and short description', () => {
+        render(<TeaserCard teaser={buildTeaser({
+            title: 'Summer Sale',
+            image: 'https://example.com/sale.jpg',
+            shortDescription: 'Up to 50% off.',
+        })} />);
+        expect(screen.getByRole('heading', { name: 'Summer Sale' })).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Summer Sale' })).toHaveAttribute('src', 'https://example.com/sale.jpg');
+        expect(screen.getByText('Up to 50% off.')).toBeInTheDocument();
+    });
+
+    it('shows and hides the full description when the user toggles details', () => {
+        render(<TeaserCard teaser={buildTeaser({ description: 'Valid until August.' })} />);
+        expect(screen.queryByText('Valid until August.')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Show Details' }));
+        expect(screen.getByText('Valid until August.')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Hide Details' }));
+        expect(screen.queryByText('Valid until August.')).not.toBeInTheDocument();
+    });
+
+    it('likes and unlikes the teaser when the user clicks the like button', () => {
+        render(<TeaserCard teaser={buildTeaser()} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+        expect(screen.getByRole('button', { name: 'Unlike' })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Unlike' }));
+        expect(screen.getByRole('button', { name: 'Like' })).toBeInTheDocument();
+    });
 });
