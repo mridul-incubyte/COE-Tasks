@@ -54,9 +54,9 @@ describe('ContactForm', () => {
 
     submit();
 
-    expect(screen.getByText('Name is required')).toBeInTheDocument();
-    expect(screen.getByText('Email is required')).toBeInTheDocument();
-    expect(screen.getByText('Message is required')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Name is required');
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Email is required');
+    expect(screen.getByLabelText('Message')).toHaveAccessibleDescription('Message is required');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -67,7 +67,7 @@ describe('ContactForm', () => {
     fillForm({ ...validData, name: '   ' });
     submit();
 
-    expect(screen.getByText('Name is required')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Name is required');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -78,7 +78,7 @@ describe('ContactForm', () => {
     fillForm({ ...validData, email: 'not-an-email' });
     submit();
 
-    expect(screen.getByText('Enter a valid email address')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter a valid email address');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -121,5 +121,94 @@ describe('ContactForm', () => {
     submit();
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  describe('accessibility', () => {
+    it('marks every field as required and enables autofill', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      expect(screen.getByLabelText('Name')).toBeRequired();
+      expect(screen.getByLabelText('Email')).toBeRequired();
+      expect(screen.getByLabelText('Message')).toBeRequired();
+      expect(screen.getByLabelText('Name')).toHaveAttribute('autocomplete', 'name');
+      expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'email');
+    });
+
+    it('exposes the form as a named landmark', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      expect(screen.getByRole('form', { name: 'Contact us' })).toBeInTheDocument();
+    });
+
+    it('moves focus to the first invalid field on a failed submit', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      fillForm({ ...validData, email: 'bad', message: '' });
+      submit();
+
+      expect(screen.getByLabelText('Email')).toHaveFocus();
+    });
+
+    it('announces a summary of all errors in an alert region', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      submit();
+
+      const alert = screen.getByRole('alert');
+      expect(alert).toHaveTextContent('Please fix 3 errors');
+      expect(alert).toHaveTextContent('Name is required');
+      expect(alert).toHaveTextContent('Email is required');
+      expect(alert).toHaveTextContent('Message is required');
+    });
+
+    it('uses singular wording for a single error', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      fillForm({ ...validData, name: '' });
+      submit();
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Please fix 1 error');
+    });
+  });
+
+  describe('validation on blur', () => {
+    it('shows a field error as soon as the user leaves an invalid field', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      fillForm({ email: 'bad' });
+      fireEvent.blur(screen.getByLabelText('Email'));
+
+      expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter a valid email address');
+      expect(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('clears the field error on blur once the value is fixed', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      fillForm({ email: 'bad' });
+      fireEvent.blur(screen.getByLabelText('Email'));
+      fillForm({ email: validData.email });
+      fireEvent.blur(screen.getByLabelText('Email'));
+
+      expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('does not flag an untouched empty field just because it was focused and left', () => {
+      render(<ContactForm onSubmit={() => {}} />);
+
+      fireEvent.blur(screen.getByLabelText('Name'));
+
+      expect(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid');
+    });
+  });
+
+  it('trims surrounding whitespace from submitted values', () => {
+    const onSubmit = vi.fn();
+    render(<ContactForm onSubmit={onSubmit} />);
+
+    fillForm({ name: '  Ada Lovelace ', email: ' ada@example.com', message: 'Hello there! ' });
+    submit();
+
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith(validData);
   });
 });
