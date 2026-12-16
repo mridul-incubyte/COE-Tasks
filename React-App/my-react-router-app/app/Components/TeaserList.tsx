@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import TeaserCard, { type Teaser } from './TeaserCard';
+import FavouritesPanel from './FavouritesPanel';
 
 export interface TeaserListProps {
     teasers: Teaser[];
@@ -27,6 +28,7 @@ export default function TeaserList({ teasers }: TeaserListProps) {
             ) : (
                 <p>No Teasers found</p>
             )}
+            <FavouritesPanel />
         </div>
     );
 }

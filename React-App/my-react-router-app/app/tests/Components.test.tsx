@@ -3,6 +3,8 @@ import '@testing-library/jest-dom/vitest';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import TeaserList from '../Components/TeaserList';
 import { type Teaser } from '../Components/TeaserCard';
+import { FavouritesProvider } from '../Components/Favourites';
+import { type ReactNode } from 'react';
 
 vi.mock('../Components/TeaserCard',()=>({
     default: function DummyTeaserCard({teaser}:{teaser:Teaser}){
@@ -14,6 +16,11 @@ vi.mock('../Components/TeaserCard',()=>({
 const { default: TeaserCard } = await vi.importActual<typeof import('../Components/TeaserCard')>('../Components/TeaserCard');
 
 afterEach(cleanup);
+
+// TeaserList and TeaserCard read favourites from context, so they must render inside a provider.
+function renderWithFavourites(ui: ReactNode) {
+    return render(<FavouritesProvider>{ui}</FavouritesProvider>);
+}
 
 function buildTeaser(overrides: Partial<Teaser> = {}): Teaser {
     return {
@@ -29,7 +36,7 @@ function buildTeaser(overrides: Partial<Teaser> = {}): Teaser {
 describe('TeaserList Component',()=>{
 
     it('returns No Teasers found when the teaserlist is empty.',()=>{
-        render(<TeaserList teasers={[]}/>);
+        renderWithFavourites(<TeaserList teasers={[]}/>);
         const result = screen.getByText(/No Teasers found/);
         expect(result).toBeInTheDocument();
     });
@@ -40,7 +47,7 @@ describe('TeaserList Component',()=>{
             buildTeaser({ id: 1, title: 'Teaser 1' }),
             buildTeaser({ id: 2, title: 'Teaser 2' }),
         ];
-        render(<TeaserList teasers={teasers}/>);
+        renderWithFavourites(<TeaserList teasers={teasers}/>);
         const result= screen.getAllByTestId('mock-teaser-card');
         expect(result).toHaveLength(2);
         expect(result[0]).toHaveTextContent('Teaser 1');
@@ -53,7 +60,7 @@ describe('TeaserList Component',()=>{
             buildTeaser({ id: 1, title: 'Summer Sale' }),
             buildTeaser({ id: 2, title: 'Winter Escape' }),
         ];
-        render(<TeaserList teasers={teasers} />);
+        renderWithFavourites(<TeaserList teasers={teasers} />);
 
         const searchBox = screen.getByRole('searchbox', { name: 'Search Teasers' });
         fireEvent.change(searchBox, { target: { value: 'summer' } });
@@ -72,7 +79,7 @@ describe('TeaserList Component',()=>{
 describe('TeaserCard Component', () => {
 
     it('shows the teaser title, image and short description', () => {
-        render(<TeaserCard teaser={buildTeaser({
+        renderWithFavourites(<TeaserCard teaser={buildTeaser({
             title: 'Summer Sale',
             image: 'https://example.com/sale.jpg',
             shortDescription: 'Up to 50% off.',
@@ -83,7 +90,7 @@ describe('TeaserCard Component', () => {
     });
 
     it('shows and hides the full description when the user toggles details', () => {
-        render(<TeaserCard teaser={buildTeaser({ description: 'Valid until August.' })} />);
+        renderWithFavourites(<TeaserCard teaser={buildTeaser({ description: 'Valid until August.' })} />);
         expect(screen.queryByText('Valid until August.')).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Show Details' }));
@@ -94,7 +101,7 @@ describe('TeaserCard Component', () => {
     });
 
     it('likes and unlikes the teaser when the user clicks the like button', () => {
-        render(<TeaserCard teaser={buildTeaser()} />);
+        renderWithFavourites(<TeaserCard teaser={buildTeaser()} />);
 
         fireEvent.click(screen.getByRole('button', { name: 'Like' }));
         expect(screen.getByRole('button', { name: 'Unlike' })).toBeInTheDocument();

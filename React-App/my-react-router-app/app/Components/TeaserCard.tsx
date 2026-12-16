@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useFavourites } from './Favourites';
 
 export interface Teaser {
     id: number;
@@ -15,6 +16,8 @@ export interface TeaserCardProps {
 export default function TeaserCard({ teaser }: TeaserCardProps) {
     const [liked, setLiked] = useState(false);
     const [showDetails, setShowDetails] = useState(false);
+    const { isFavourite, toggleFavourite } = useFavourites();
+    const favourite = isFavourite(teaser.id);
 
     return (
         <article className="teaser-card">
@@ -26,6 +29,13 @@ export default function TeaserCard({ teaser }: TeaserCardProps) {
                 onClick={() => setLiked((prev) => !prev)}
             >
                 {liked ? 'Unlike' : 'Like'}
+            </button>
+            <button
+                type="button"
+                aria-pressed={favourite}
+                onClick={() => toggleFavourite(teaser)}
+            >
+                {favourite ? 'Remove from favourites' : 'Add to favourites'}
             </button>
             <p>{teaser.shortDescription}</p>
             <button
