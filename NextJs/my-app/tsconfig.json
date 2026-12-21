@@ -19,8 +19,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
-    }
+      "@/*": ["./*"],
+      "@/comp":["./src/component/*"]
+    },
+    
   },
   "include": [
     "next-env.d.ts",
