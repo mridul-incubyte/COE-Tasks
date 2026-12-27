@@ -4,6 +4,7 @@ export default function Page(){
   return(
     <>
     <h1>Home</h1>
+    <Link href='/posts'>Posts</Link>
     </>
   )
 }
