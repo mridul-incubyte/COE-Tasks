@@ -31,10 +31,34 @@ export function stringKata(stringOfNumbers: string): number
 
         for (const num of numbers) {
             const value = parseInt(num);
-            if (value < 1000) {
+            if (value <= 1000) {
                 result += value;
             }
         }
     }
     return result;
+}
+
+export function addNumbers(input: string): number {
+ let result =0;
+    const newlineIndex = input.indexOf("\n");
+    const header = input.substring(2, newlineIndex);
+    const body = input.substring(newlineIndex + 1);
+
+    const delimiters = header.match(/\[([^\]]+)\]/g)!.map(d => d.slice(1, -1));
+
+    const pattern = delimiters
+        .map(d => d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join("|");
+
+    const stringtoadd= body
+        .split(new RegExp(pattern));
+
+        for (const num of stringtoadd) {
+            const value = parseInt(num);
+            if (value <= 1000) {
+                result += value;
+            }
+        }
+        return result;
 }
