@@ -22,6 +22,7 @@ test('Posts shows loading page until the posts load',()=>{
 test('Posts show list data when the api call is success', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+        ok:true,
         json: async () => [
             { id: '1', title: 'First Post' },
             { id: '2', title: 'Second Post' },
@@ -41,3 +42,18 @@ test('Posts show list data when the api call is success', async () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
 })
+
+
+test('Posts show an error message when the api call fails', async () => {    
+    vi.useFakeTimers();    
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({        
+    ok: false,        
+    json: async () => { 
+        throw new Error('json should not be read on error'); 
+    },    }));    
+    const listPromise = BlogList(); 
+    await vi.advanceTimersByTimeAsync(2000);    
+    render(<>{await listPromise}</>);    
+    expect(screen.getByText('There was an error.')).toBeInTheDocument();    
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();    
+    vi.useRealTimers();    vi.unstubAllGlobals();})
