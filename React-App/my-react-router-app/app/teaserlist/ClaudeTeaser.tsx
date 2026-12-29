@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
-import type { CardItem } from "./Teasrlist";
+import type { CardItem } from "./Teaserlist";
 
 interface TeaserProps {
     item: CardItem;

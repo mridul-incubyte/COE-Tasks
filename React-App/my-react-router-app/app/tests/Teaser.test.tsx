@@ -1,76 +1,12 @@
-import { AiOutlineHeart, AiFillHeart } from 'react-icons/ai'; 
-import { useLocalStorage, useToggle } from "~/hooks/Hooks";
+import {cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import {afterEach, describe, expect, it} from 'vitest'; 
+import TeaserList, { TeaserCard,type CardItem, } from '../teaserlist/Teaserlist';
+import { type ReactNode } from 'react';
 
-export interface CardItem {
-    key: string;
-    name: string;
-    shortdescription: string;
-    description: string;
-    image: string;
-    link: string;
-}
+afterEach(cleanup);
 
-interface CardItemProps{
-    cardItem: CardItem;
-}
-
-function TeaserCard({cardItem}:CardItemProps){
-
-    const [liked, setLiked] = useLocalStorage(`liked-${cardItem.key}`, false);
-    function handleLike(){
-        setLiked(prev => !prev);
-    }
-   
-    const [value, toggleValue] = useToggle(false);
-
-    return(
-        <article className="tease-item">
-                    <h1>{cardItem.name}</h1>
-                    <div className="tease-media">
-                        <img className="tease-image" src={cardItem.image} alt={cardItem.name} />
-                        <button
-                            className="tease-button"
-                            onClick={handleLike}
-                            style={{
-        background: 'none',
-        border: 'none',
-        cursor: 'pointer',
-        fontSize: '2rem', // Adjust size of the icon
-        outline: 'none',
-        transition: 'transform 0.1s ease'
-      }}
-      onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.8)'}
-      onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
-      aria-label={liked ? "Unlike" : "Like"}
-                        >
-                           {liked ? (
-        <AiFillHeart color="red" />
-      ) : (
-        <AiOutlineHeart color="black" />
-      )}
-                        </button>
-                    </div>
-                    <div className="tease-content">
-                        <p>{cardItem.shortdescription}</p>
-                    </div>
-                    <button className="tease-link" 
-                    onClick={toggleValue}>
-                        {value ? "Hide Details" : "Show Details"}
-                    </button>
-                    {value&&(
-                        <div className="tease-description">
-                            <p>{cardItem.description}</p>
-                        </div>
-                    )}
-                </article>
-    );
-}
-
-
-
-export default function TeaseList() {
-
-    const TeaseListData: CardItem[] = [
+const TeaseListData: CardItem[] = [
     {key:"tease-1", name:"Tease 1", 
         shortdescription: "This is the first tease.", 
         image: "https://react.dev/images/docs/scientists/ZF6s192.jpg", link: "/tease/1", 
@@ -90,14 +26,55 @@ export default function TeaseList() {
         description:"Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the undoubtable source. Lorem Ipsum comes from sections 1.10.32 and 1.10.33 of  (The Extremes of Good and Evil) by Cicero, written in 45 BC. This book is a treatise on the theory of ethics, very popular during the Renaissance. The first line of Lorem Ipsum."},
 ]
 
-    return (
-        <div className="tease-list">
-            {TeaseListData.map((item) => (
-                <TeaserCard 
-                key={item.key}
-                cardItem={item}/>
-                ))}
-        </div>
-    );
-}
+describe('TeaserList Component',()=>{
 
+    it('returns No Teasers found when the teaserlist is empty.',()=>{
+        render(<TeaserList teasers={[]}/>);
+        expect(screen.getByText('No Teasers Found'));
+    });
+
+    it('renders the Teaser Cards when the teaserList is passed',()=>{
+
+         render(<TeaserList teasers={TeaseListData}/>);
+         const allTeasers= screen.getAllByRole('article');
+         expect(allTeasers.length).toBe(TeaseListData.length);
+         
+         allTeasers.forEach((teaser,index)=>{
+            const heading= within(teaser).getByRole('heading',{level:1});
+            expect(heading).toHaveTextContent(TeaseListData[index].name);
+         });
+    }
+    );
+});
+
+describe('TeaserCard Component', () => {
+
+    it('shows the teaser title, image and short description', () => {
+        render(<TeaserCard cardItem={TeaseListData[0]} />);
+        const heading= screen.getByRole('heading',{level:1});
+        expect(heading).toHaveTextContent(TeaseListData[0].name);
+        expect(screen.getByRole('img')).toHaveAttribute('src', TeaseListData[0].image);
+        expect(screen.getByText(TeaseListData[0].shortdescription)).toBeInTheDocument();
+    });
+
+    it('shows and hides the full description when the user toggles details', () => {
+       render(<TeaserCard cardItem={TeaseListData[0]} />);
+        expect(screen.queryByText(TeaseListData[0].description)).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Show Details' }));
+        expect(screen.getByText(TeaseListData[0].description)).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Hide Details' }));
+        expect(screen.queryByText(TeaseListData[0].description)).not.toBeInTheDocument();
+    });
+
+    it('likes and unlikes the teaser when the user clicks the like button', () => {
+        render(<TeaserCard cardItem={TeaseListData[0]} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+        expect(screen.getByRole('button', { name: 'Unlike' })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Unlike' }));
+        expect(screen.getByRole('button', { name: 'Like' })).toBeInTheDocument();
+    });
+});
