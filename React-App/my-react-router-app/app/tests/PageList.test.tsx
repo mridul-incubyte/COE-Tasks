@@ -1,35 +1,43 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { describe, expect, it, vi } from 'vitest';
-import { useFetchPosts } from '../hooks/Hooks';
+import { afterEach, describe, expect, it } from 'vitest';
 import PageList from '../pagelist/Pagelist';
 
-vi.mock('../hooks/Hooks', () => ({
-    useFetchPosts: vi.fn(),
-}));
+const POSTS_URL = 'https://jsonplaceholder.typicode.com/posts';
+const NOT_FOUND_URL = 'https://jsonplaceholder.typicode.com/does-not-exist';
+
+const REQUEST_TIMEOUT = { timeout: 4000 };
+
+afterEach(cleanup);
 
 describe('PageList', () => {
-    it('shows a loading message while posts are loading', () => {
-        vi.mocked(useFetchPosts).mockReturnValue({
-            posts: [],
-            loading: true,
-            error: null,
-        });
-
-        render(<PageList />);
+    it('shows only a loading message while posts are loading', () => {
+        render(<PageList url={POSTS_URL} />);
 
         expect(screen.getByText('Loading posts...')).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
     });
 
-    it('shows an alert when loading posts fails', () => {
-        vi.mocked(useFetchPosts).mockReturnValue({
-            posts: [],
-            loading: false,
-            error: 'Failed to fetch',
-        });
+    it('shows only an error message when loading posts fails', async () => {
+        render(<PageList url={NOT_FOUND_URL} />);
 
-        render(<PageList />);
+        expect(await screen.findByRole('alert', {}, REQUEST_TIMEOUT)).toHaveTextContent(
+            'Could not load posts: Network response was not ok'
+        );
+        expect(screen.queryByText('Loading posts...')).not.toBeInTheDocument();
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+    });
 
-        expect(screen.getByRole('alert')).toHaveTextContent('Could not load posts: Failed to fetch');
+    it('shows only the posts when loading succeeds', async () => {
+        render(<PageList url={`${POSTS_URL}?id=1`} />);
+
+        expect(await screen.findAllByRole('article', {}, REQUEST_TIMEOUT)).toHaveLength(1);
+        expect(
+            screen.getByRole('heading', { name: 'sunt aut facere repellat provident' })
+        ).toBeInTheDocument();
+        expect(screen.getByText('quia et suscipit')).toBeInTheDocument();
+        expect(screen.queryByText('Loading posts...')).not.toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 });

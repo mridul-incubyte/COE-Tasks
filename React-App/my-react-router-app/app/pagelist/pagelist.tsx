@@ -4,8 +4,14 @@ export type { Post } from '../types/Post';
 
 
 
-export default function PageList() {
-    const { posts, loading, error } = useFetchPosts('https://jsonplaceholder.typicode.com/posts');
+const POSTS_URL = 'https://jsonplaceholder.typicode.com/posts';
+
+interface PageListProps {
+    url?: string;
+}
+
+export default function PageList({ url = POSTS_URL }: PageListProps) {
+    const { posts, loading, error } = useFetchPosts(url);
     
     return (
         <div className="page-list">
