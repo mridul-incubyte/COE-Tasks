@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import type { Post } from '../types/Post';
 
-export function useFetchPosts() {
+export function useFetchPosts(url:string) {
     const [posts, setPosts] = useState<Post[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const fetchPosts = async () => {
+        const fetchPosts = async (url:string) => {
             try {
-                const response = await fetch('https://jsonplaceholder.typicode.com/posts');
+                const response = await fetch(url);
                 if (!response.ok) {
                     throw new Error('Network response was not ok');
                 }
@@ -22,7 +22,7 @@ export function useFetchPosts() {
             }
         };
 
-        fetchPosts();
+        fetchPosts(url);
     }, []);
 
     return { posts, loading, error };
@@ -38,8 +38,6 @@ export function useToggle(intialValue: boolean = false) {
 }
 
 export function useLocalStorage<T>(key: string, initialValue: T) {
-    // Start with initialValue on both server and client so the first render
-    // matches during hydration; the stored value is read after mount.
     const [storedValue, setStoredValue] = useState<T>(initialValue);
 
     useEffect(() => {

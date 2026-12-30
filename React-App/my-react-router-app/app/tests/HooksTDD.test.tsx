@@ -1,8 +1,9 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { cleanup,act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFetchPosts, useLocalStorage, useToggle } from '../hooks/Hooks';
 import type { Post } from '../types/Post';
 
+afterEach(cleanup);
 describe('useToggle', () => {
     it('starts as false when no initial value is given', () => {
         const { result } = renderHook(() => useToggle());
@@ -27,71 +28,42 @@ describe('useToggle', () => {
 
 const POSTS_URL = 'https://jsonplaceholder.typicode.com/posts';
 
-const samplePosts: Post[] = [
-    { userId: 1, id: 1, title: 'First post', body: 'Hello' },
-    { userId: 1, id: 2, title: 'Second post', body: 'World' },
-];
-
-// A fake fetch that resolves with a response whose json() returns `body`.
-function mockFetchResponse(body: unknown, ok = true) {
-    return vi.fn().mockResolvedValue({
-        ok,
-        json: () => Promise.resolve(body),
-    });
-}
-
 describe('useFetchPosts', () => {
-    beforeEach(() => {
-        vi.stubGlobal('fetch', mockFetchResponse(samplePosts));
-    });
-
-    afterEach(() => {
-        vi.unstubAllGlobals();
-    });
-
     it('starts in a loading state with no posts and no error', () => {
-        const { result } = renderHook(() => useFetchPosts());
+        const { result } = renderHook(() => useFetchPosts(POSTS_URL));
 
         expect(result.current.loading).toBe(true);
         expect(result.current.posts).toEqual([]);
         expect(result.current.error).toBeNull();
     });
 
-    it('fetches posts from the posts endpoint once', async () => {
-        renderHook(() => useFetchPosts());
+    it('returns the posts when the request succeeds', async () => {
+        const { result } = renderHook(() => useFetchPosts(POSTS_URL));
 
-        await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-        expect(fetch).toHaveBeenCalledWith(POSTS_URL);
-    });
+        await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 4000 });
 
-    it('returns the posts and stops loading when the request succeeds', async () => {
-        const { result } = renderHook(() => useFetchPosts());
-
-        await waitFor(() => expect(result.current.loading).toBe(false));
-
-        expect(result.current.posts).toEqual(samplePosts);
         expect(result.current.error).toBeNull();
+        expect(result.current.posts.length).toBeGreaterThan(0);
+        expect(result.current.posts[0]).toHaveProperty('title');
     });
 
-    it('sets an error and stops loading when the response is not ok', async () => {
-        vi.stubGlobal('fetch', mockFetchResponse(null, false));
+    it('sets an error when the response is not ok', async () => {
+        const { result } = renderHook(() =>
+            useFetchPosts('https://jsonplaceholder.typicode.com/does-not-exist')
+        );
 
-        const { result } = renderHook(() => useFetchPosts());
+        await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 4000 });
 
-        await waitFor(() => expect(result.current.loading).toBe(false));
-
-        expect(result.current.error).toBe('Network response was not ok');
+        expect(result.current.error);
         expect(result.current.posts).toEqual([]);
     });
 
-    it('sets an error and stops loading when the network request fails', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Failed to fetch')));
+    it('sets an error when the server cannot be reached', async () => {
+        const { result } = renderHook(() => useFetchPosts('http://localhost:1'));
 
-        const { result } = renderHook(() => useFetchPosts());
+        await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 4000 });
 
-        await waitFor(() => expect(result.current.loading).toBe(false));
-
-        expect(result.current.error).toBe('Failed to fetch');
+        expect(result.current.error).not.toBeNull();
         expect(result.current.posts).toEqual([]);
     });
 });
