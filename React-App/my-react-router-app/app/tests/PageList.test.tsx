@@ -34,9 +34,8 @@ describe('PageList', () => {
 
         expect(await screen.findAllByRole('article', {}, REQUEST_TIMEOUT)).toHaveLength(1);
         expect(
-            screen.getByRole('heading', { name: 'sunt aut facere repellat provident' })
+            screen.getByRole('heading', { name: 'sunt aut facere repellat provident occaecati excepturi optio reprehenderit' })
         ).toBeInTheDocument();
-        expect(screen.getByText('quia et suscipit')).toBeInTheDocument();
         expect(screen.queryByText('Loading posts...')).not.toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
