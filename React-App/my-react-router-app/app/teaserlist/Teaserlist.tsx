@@ -1,5 +1,6 @@
 import { AiOutlineHeart, AiFillHeart } from 'react-icons/ai'; 
 import { useLocalStorage, useToggle } from "../hooks/Hooks";
+import { useState } from 'react';
 
 export interface CardItem {
     key: string;
@@ -69,14 +70,25 @@ export function TeaserCard({cardItem}:CardItemProps){
 }
 
 export default function TeaserList(teasersProps: TeaserListProps) {
-
+    const [query,setQuery]= useState('');
     const teasers= teasersProps.teasers;
     
+    const filteredTeasers = teasers.filter((teaser) =>
+    teaser.name.toLowerCase().includes(query.toLowerCase())
+  );
     
     return (
-        
+        <><label htmlFor="teaser-search">Search Teasers</label>
+             <input
+                id="teaser-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter by title"
+      />
         <div className="tease-list">
-            {teasers.length? teasers?.map((item) => (
+             
+            {filteredTeasers.length? filteredTeasers?.map((item) => (
                 <TeaserCard 
                 key={item.key}
                 cardItem={item}/>
@@ -84,6 +96,7 @@ export default function TeaserList(teasersProps: TeaserListProps) {
                 
                 }
         </div>
+        </>
     );
 }
 

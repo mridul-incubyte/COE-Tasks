@@ -78,3 +78,41 @@ describe('TeaserCard Component', () => {
         expect(screen.getByRole('button', { name: 'Like' })).toBeInTheDocument();
     });
 });
+
+describe('TeaserList Search',()=>{
+
+    it('renders all teasers initially and displays a search input',()=>{
+        render(<TeaserList teasers={TeaseListData}/>);
+
+        expect(screen.getByRole('searchbox', { name: 'Search Teasers' })).toBeInTheDocument();
+        const allTeasers= screen.getAllByRole('article');
+        expect(allTeasers.length).toBe(TeaseListData.length);
+        allTeasers.forEach((teaser,index)=>{
+            const heading= within(teaser).getByRole('heading',{level:1});
+            expect(heading).toHaveTextContent(TeaseListData[index].name);
+
+        });
+    });
+
+    it('filters the list as the user types',()=>{
+        render(<TeaserList teasers={TeaseListData}/>);
+
+        const searchInput = screen.getByRole('searchbox', { name: 'Search Teasers'});
+        fireEvent.change(searchInput, { target: { value: 'Tease 1' } });
+
+    const allTeasers= screen.getAllByRole('article');
+    expect(allTeasers.length).toBe(1);
+        allTeasers.forEach((teaser,index)=>{
+            const heading= within(teaser).getByRole('heading',{level:1});
+            expect(heading).toHaveTextContent('Tease 1');
+    });
+    });
+
+    it('shows an empty state message when no teasers match',  () => {
+    render(<TeaserList teasers={TeaseListData}/>);
+
+    const searchInput = screen.getByRole('searchbox', { name: 'Search Teasers'});
+        fireEvent.change(searchInput, { target: { value: 'React' } });
+        expect(screen.getByText('No Teasers Found'));
+  });
+});
