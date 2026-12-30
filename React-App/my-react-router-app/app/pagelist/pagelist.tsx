@@ -5,7 +5,7 @@ export type { Post } from '../types/Post';
 
 
 export default function PageList() {
-    const { posts, loading, error } = useFetchPosts();
+    const { posts, loading, error } = useFetchPosts('https://jsonplaceholder.typicode.com/posts');
     
     return (
         <div className="page-list">
